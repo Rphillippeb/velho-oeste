@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Pontos Históricos do Texas</title>
+
+  <link
+    rel="stylesheet"
+    href="https://unpkg.com/leaflet/dist/leaflet.css"
+  />
+  <style>
+    body {
+      background: linear-gradient(90deg, #b45d12, #da8236);
+      font-family: "Georgia", serif;
+      margin: 0;
+      padding: 20px;
+      color: #5a2c1b;
+    }
+    h1 {
+      font-weight: normal;
+      text-align: center;
+      margin-bottom: 0;
+      font-size: 32px;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      border-bottom: 3px solid #b45d12;
+      padding-bottom: 10px;
+      margin-top: 40px;
+      margin-bottom: 20px;
+    }
+    .cards {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      margin-bottom: 30px;
+    }
+    .card {
+      background: #fff2e1;
+      border: 2px solid #b45d12;
+      border-radius: 8px;
+      width: 280px;
+      box-shadow: 0 4px 6px rgb(0 0 0 / 0.2);
+      padding: 15px;
+      text-align: center;
+      font-size: 14px;
+      line-height: 1.4;
+      transition: transform 0.3s;
+    }
+    .card:hover {
+      transform: scale(1.05);
+      box-shadow: 0 8px 12px rgb(0 0 0 / 0.3);
+    }
+    .card img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 6px;
+      margin-bottom: 10px;
+    }
+    .card h2 {
+      font-size: 18px;
+      margin: 5px 0 2px;
+      font-weight: bold;
+      color: #7f4a1b;
+    }
+    .card em {
+      display: block;
+      font-style: italic;
+      margin-bottom: 10px;
+      color: #935f2c;
+    }
+
+    #map {
+      height: 400px;
+      border: 3px solid #b45d12;
+      border-radius: 10px;
+      box-shadow: 0 6px 10px rgb(0 0 0 / 0.3);
+      max-width: 900px;
+      margin: 0 auto 50px;
+      background: white;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Mapa Interativo dos Pontos Históricos</h1>
+
+  <div class="cards">
+    <div class="card" data-lat="29.4252" data-lng="-98.4946" data-title="The Alamo" data-desc="Local da lendária Batalha de 1836, onde um pequeno grupo de texanos resistiu ao exército mexicano.">
+      <img src="img/csm_favorite_alamo_29649f9bee.jpg" alt="The Alamo" />
+      <h2>The Alamo</h2>
+      <em>San Antonio</em>
+      <p>Local da lendária Batalha de 1836, onde um pequeno grupo de texanos resistiu heroicamente ao exército mexicano. Símbolo da independência do Texas.</p>
+    </div>
+    <div class="card" data-lat="32.7555" data-lng="-97.3308" data-title="Fort Worth Stockyards" data-desc="Distrito histórico que celebra a tradição dos cowboys e o comércio de gado no Texas.">
+      <img src="img/FW Herd drive under sign 13x19 print no logo-_0.jpeg" alt="Fort Worth Stockyards" />
+      <h2>Fort Worth Stockyards</h2>
+      <em>Fort Worth</em>
+      <p>Distrito histórico que celebra a tradição dos cowboys e os dias de glória do comércio de gado no Texas. Hoje abriga rodeios e desfiles de longhorns.</p>
+    </div>
+    <div class="card" data-lat="31.5493" data-lng="-97.1467" data-title="Texas Ranger Hall of Fame" data-desc="Museu dedicado aos lendários Texas Rangers, força de segurança do século XIX.">
+      <img src="img/SLIDER_Building-1400x500.jpg" alt="Texas Ranger Hall of Fame" />
+      <h2>Texas Ranger Hall of Fame</h2>
+      <em>Waco</em>
+      <p>Museu dedicado aos lendários Texas Rangers, força de segurança que atuou desde o século XIX na proteção da fronteira e combate ao crime.</p>
+    </div>
+    <div class="card" data-lat="29.8011" data-lng="-98.9061" data-title="Frontier Times Museum" data-desc="Exibe artefatos e histórias da vida no Texas durante os tempos de fronteira.">
+      <img src="img/frontier_museum_circa1933.webp" />
+      <h2>Frontier Times Museum</h2>
+      <em>Bandera</em>
+      <p>Exibe artefatos e histórias da vida no Texas durante os tempos de fronteira, retratando o cotidiano dos pioneiros e colonos do Velho Oeste.</p>
+    </div>
+    <div class="card" data-lat="34.9986" data-lng="-101.9030" data-title="Palo Duro Canyon State Park" data-desc="Segundo maior cânion dos EUA, refúgio de tribos nativas e palco de batalhas históricas.">
+<img src="img/Lighthouse-Rock-profile.jpg" alt="">
+      <h2>Palo Duro Canyon State Park</h2>
+      <em>Canyon</em>
+      <p>O segundo maior cânion dos EUA, foi refúgio de tribos nativas e palco de batalhas contra a cavalaria dos EUA durante a conquista do Oeste.</p>
+    </div>
+  </div>
+
+  <div id="map"></div>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script>
+    // Inicializa o mapa centrado no Texas
+    const map = L.map("map").setView([31.0, -99.0], 6);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      attribution: "&copy; OpenStreetMap contributors",
+    }).addTo(map);
+
+    // Adiciona marcadores para cada card
+    const cards = document.querySelectorAll(".card");
+    cards.forEach(card => {
+      const lat = parseFloat(card.dataset.lat);
+      const lng = parseFloat(card.dataset.lng);
+      const title = card.dataset.title;
+      const desc = card.dataset.desc;
+
+      const marker = L.marker([lat, lng]).addTo(map);
+      marker.bindPopup(`<strong>${title}</strong><br>${desc}`);
+
+      // Scroll para o card ao clicar no marcador
+      marker.on("click", () => {
+        card.scrollIntoView({behavior: "smooth", block: "center"});
+        card.style.backgroundColor = "#ffe6cc";
+        setTimeout(() => {
+          card.style.backgroundColor = "#fff2e1";
+        }, 2000);
+      });
+
+      // Ao clicar no card, abre o popup correspondente no mapa
+      card.addEventListener("click", () => {
+        map.setView([lat, lng], 10);
+        marker.openPopup();
+      });
+    });
+  </script>
+</body>
+</html>
